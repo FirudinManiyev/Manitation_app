@@ -1,0 +1,1 @@
+- [Invitely Expo App](invitely-expo.md) — invitation creator mobile app; AsyncStorage-only, no backend; plum+gold theme; 5 invitation themes defined in constants/themes.ts
