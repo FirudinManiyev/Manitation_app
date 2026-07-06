@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import type { Invitation } from '@/context/InvitationsContext';
@@ -15,107 +16,135 @@ export default function InvitationCard({ invitation, onPress }: Props) {
   const theme = THEMES[invitation.theme];
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.82}
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
-    >
-      <View style={[styles.accentBar, { backgroundColor: theme.accent }]} />
+    <TouchableOpacity onPress={onPress} activeOpacity={0.78} style={styles.wrapper}>
+      {/* Ambient glow */}
+      <View style={[styles.glow, { backgroundColor: theme.accent }]} />
 
-      <View style={styles.content}>
-        {/* Theme badge */}
-        <View style={styles.topRow}>
-          <View style={[styles.iconBadge, { backgroundColor: theme.accent + '22' }]}>
-            <Ionicons name={theme.icon} size={14} color={theme.accent} />
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: theme.accent + '28' }]}>
+        {/* Left gradient strip */}
+        <LinearGradient
+          colors={[theme.accent, theme.accent + 'AA']}
+          style={styles.strip}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+        />
+
+        <View style={styles.content}>
+          {/* Top row: icon + theme + chevron */}
+          <View style={styles.topRow}>
+            <View style={[styles.iconBadge, { backgroundColor: theme.accent + '20' }]}>
+              <Ionicons name={theme.icon} size={15} color={theme.accent} />
+            </View>
+            <Text style={[styles.themeName, { color: theme.accent }]}>{theme.name}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.mutedForeground} />
           </View>
-          <Text style={[styles.themeName, { color: theme.accent }]}>{theme.name}</Text>
-        </View>
 
-        {/* Event title */}
-        <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
-          {invitation.title}
-        </Text>
+          {/* Event title */}
+          <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
+            {invitation.title}
+          </Text>
 
-        {/* Host */}
-        <Text style={[styles.host, { color: colors.mutedForeground }]} numberOfLines={1}>
-          Ev sahibi: {invitation.hostName}
-        </Text>
-
-        {/* Date + location row */}
-        <View style={styles.metaRow}>
-          {invitation.date ? (
-            <View style={styles.metaItem}>
-              <Ionicons name="calendar-outline" size={12} color={colors.mutedForeground} />
-              <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-                {invitation.date}{invitation.time ? ` · ${invitation.time}` : ''}
+          {/* Host */}
+          {invitation.hostName ? (
+            <View style={styles.hostRow}>
+              <Ionicons name="person-outline" size={12} color={colors.mutedForeground} />
+              <Text style={[styles.host, { color: colors.mutedForeground }]} numberOfLines={1}>
+                {invitation.hostName}
               </Text>
             </View>
           ) : null}
-          {invitation.location ? (
-            <View style={styles.metaItem}>
-              <Ionicons name="location-outline" size={12} color={colors.mutedForeground} />
-              <Text
-                style={[styles.metaText, { color: colors.mutedForeground }]}
-                numberOfLines={1}
-              >
-                {invitation.location}
-              </Text>
+
+          {/* Date + location chips */}
+          {(invitation.date || invitation.location) ? (
+            <View style={styles.metaRow}>
+              {invitation.date ? (
+                <View style={[styles.chip, { backgroundColor: theme.accent + '15' }]}>
+                  <Ionicons name="calendar-outline" size={11} color={theme.accent} />
+                  <Text style={[styles.chipText, { color: theme.accent }]}>
+                    {invitation.date}{invitation.time ? ` · ${invitation.time}` : ''}
+                  </Text>
+                </View>
+              ) : null}
+              {invitation.location ? (
+                <View style={[styles.chip, { backgroundColor: theme.accent + '15' }]}>
+                  <Ionicons name="location-outline" size={11} color={theme.accent} />
+                  <Text style={[styles.chipText, { color: theme.accent }]} numberOfLines={1}>
+                    {invitation.location}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           ) : null}
         </View>
       </View>
-
-      <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} style={styles.chevron} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginBottom: 14,
+    position: 'relative',
+  },
+  glow: {
+    position: 'absolute',
+    left: 0,
+    top: 8,
+    bottom: 8,
+    width: 6,
+    borderRadius: 3,
+    opacity: 0.7,
+    // blur handled by elevation/shadow on the card
+  },
   card: {
     flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 16,
+    alignItems: 'stretch',
+    borderRadius: 18,
     borderWidth: 1,
-    marginBottom: 12,
     overflow: 'hidden',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    elevation: 5,
   },
-  accentBar: {
-    width: 4,
-    alignSelf: 'stretch',
+  strip: {
+    width: 5,
   },
   content: {
     flex: 1,
-    padding: 14,
-    gap: 3,
+    padding: 16,
+    gap: 5,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     marginBottom: 2,
   },
   iconBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   themeName: {
-    fontSize: 10,
-    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    fontFamily: 'Inter_700Bold',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
+    flex: 1,
   },
   title: {
-    fontSize: 18,
+    fontSize: 19,
     fontFamily: 'Inter_700Bold',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
+  },
+  hostRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   host: {
     fontSize: 13,
@@ -124,19 +153,19 @@ const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 4,
+    gap: 6,
+    marginTop: 2,
   },
-  metaItem: {
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
-  metaText: {
-    fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-  },
-  chevron: {
-    marginRight: 12,
+  chipText: {
+    fontSize: 11,
+    fontFamily: 'Inter_500Medium',
   },
 });

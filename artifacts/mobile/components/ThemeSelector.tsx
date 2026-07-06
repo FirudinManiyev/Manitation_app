@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { THEMES, THEME_ORDER, type ThemeKey } from '@/constants/themes';
@@ -18,21 +19,31 @@ function ThemeOption({ themeKey, selected, onSelect }: {
   return (
     <TouchableOpacity
       onPress={() => onSelect(themeKey)}
-      activeOpacity={0.8}
+      activeOpacity={0.75}
       style={[
         styles.option,
-        { backgroundColor: theme.cardBg, borderColor: selected ? theme.accent : 'transparent' },
+        selected && { borderColor: theme.accent, borderWidth: 2.5 },
+        !selected && { borderColor: theme.accent + '25', borderWidth: 1.5 },
       ]}
     >
-      <View style={[styles.iconWrap, { backgroundColor: theme.accent + '22' }]}>
-        <Ionicons name={theme.icon} size={20} color={theme.accent} />
-      </View>
-      <Text style={[styles.name, { color: theme.text }]}>{theme.name}</Text>
-      {selected && (
-        <View style={[styles.checkBadge, { backgroundColor: theme.accent }]}>
-          <Ionicons name="checkmark" size={10} color={theme.bg} />
+      <LinearGradient
+        colors={[theme.cardBg, theme.bg]}
+        style={styles.optionGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+      >
+        <View style={[styles.iconWrap, { backgroundColor: theme.accent + '30' }]}>
+          <Ionicons name={theme.icon} size={22} color={theme.accent} />
         </View>
-      )}
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={2}>
+          {theme.name}
+        </Text>
+        {selected && (
+          <View style={[styles.checkBadge, { backgroundColor: theme.accent }]}>
+            <Ionicons name="checkmark" size={10} color={theme.bg} />
+          </View>
+        )}
+      </LinearGradient>
     </TouchableOpacity>
   );
 }
@@ -46,6 +57,7 @@ export default function ThemeSelector({ selected, onSelect }: Props) {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
+        decelerationRate="fast"
       >
         {THEME_ORDER.map(key => (
           <ThemeOption
@@ -61,30 +73,35 @@ export default function ThemeSelector({ selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
+  container: { gap: 10 },
   label: {
-    fontSize: 11,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: 1,
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 1.5,
     paddingHorizontal: 20,
   },
   scroll: {
     paddingHorizontal: 16,
     gap: 10,
+    paddingVertical: 4,
   },
   option: {
-    width: 90,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    borderRadius: 14,
+    width: 88,
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  optionGradient: {
+    paddingVertical: 16,
+    paddingHorizontal: 8,
     alignItems: 'center',
     gap: 8,
-    borderWidth: 2,
+    minHeight: 106,
+    justifyContent: 'center',
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -92,14 +109,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
+    lineHeight: 15,
   },
   checkBadge: {
     position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    top: 8,
+    right: 8,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
   },

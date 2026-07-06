@@ -8,6 +8,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,7 +17,29 @@ import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollV
 import { useColors } from '@/hooks/useColors';
 import { useInvitations } from '@/context/InvitationsContext';
 import ThemeSelector from '@/components/ThemeSelector';
+import DateTimeInput from '@/components/DateTimeInput';
 import type { ThemeKey } from '@/constants/themes';
+
+interface SectionProps {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  children: React.ReactNode;
+  cardColor: string;
+  borderColor: string;
+}
+
+function Section({ icon, title, children, cardColor, borderColor }: SectionProps) {
+  const colors = useColors();
+  return (
+    <View style={[styles.section, { backgroundColor: cardColor, borderColor }]}>
+      <View style={styles.sectionHeader}>
+        <Ionicons name={icon} size={16} color={colors.primary} />
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{title}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
 
 export default function CreateScreen() {
   const colors = useColors();
@@ -38,7 +61,6 @@ export default function CreateScreen() {
 
   const topPad = insets.top + (Platform.OS === 'web' ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === 'web' ? 34 : 0);
-
   const isValid = title.trim().length > 0 && hostName.trim().length > 0;
 
   const handleSave = async () => {
@@ -46,10 +68,8 @@ export default function CreateScreen() {
       Alert.alert('Tələb olunan sahələr', 'Zəhmət olmasa tədbir adı və ev sahibinin adını daxil edin.');
       return;
     }
-
     setSaving(true);
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
     try {
       const data = {
         title: title.trim(),
@@ -60,13 +80,12 @@ export default function CreateScreen() {
         description: description.trim(),
         theme,
       };
-
       if (isEditing && id) {
         await updateInvitation(id, data);
         router.back();
       } else {
-        const invitation = await createInvitation(data);
-        router.replace(`/preview/${invitation.id}`);
+        const inv = await createInvitation(data);
+        router.replace(`/preview/${inv.id}`);
       }
     } finally {
       setSaving(false);
@@ -76,25 +95,39 @@ export default function CreateScreen() {
   const inputStyle = [
     styles.input,
     {
-      backgroundColor: colors.card,
+      backgroundColor: colors.background,
       borderColor: colors.border,
       color: colors.foreground,
       fontFamily: 'Inter_400Regular' as const,
     },
   ];
 
-  const labelStyle = [styles.label, { color: colors.mutedForeground }];
+  const sectionCardColor = colors.card;
+  const sectionBorderColor = colors.border;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Custom header */}
-      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn} hitSlop={12}>
-          <Ionicons name="chevron-back" size={24} color={colors.foreground} />
+      {/* Gradient header area */}
+      <LinearGradient
+        colors={[colors.primary + '18', colors.background]}
+        style={[styles.headerGradient, { height: topPad + 90 }]}
+        pointerEvents="none"
+      />
+
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: topPad + 14 }]}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          hitSlop={12}
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.foreground} />
         </TouchableOpacity>
+
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
           {isEditing ? 'Dəvətnaməni Düzəlt' : 'Yeni Dəvətnamə'}
         </Text>
+
         <TouchableOpacity
           onPress={handleSave}
           disabled={!isValid || saving}
@@ -114,84 +147,94 @@ export default function CreateScreen() {
         bottomOffset={32}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.form, { paddingBottom: bottomPad + 40 }]}
+        contentContainerStyle={[styles.form, { paddingBottom: bottomPad + 50 }]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Tədbir Məlumatları</Text>
-
-        <Text style={labelStyle}>TƏDBİR ADI *</Text>
-        <TextInput
-          style={inputStyle}
-          placeholder="məs. Yay Bağ Şənliyi"
-          placeholderTextColor={colors.mutedForeground}
-          value={title}
-          onChangeText={setTitle}
-          returnKeyType="next"
-        />
-
-        <Text style={labelStyle}>EV SAHİBİ *</Text>
-        <TextInput
-          style={inputStyle}
-          placeholder="məs. Aytən və Əli Həsənov"
-          placeholderTextColor={colors.mutedForeground}
-          value={hostName}
-          onChangeText={setHostName}
-          returnKeyType="next"
-        />
-
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Zaman və Yer</Text>
-
-        <View style={styles.row}>
-          <View style={styles.halfField}>
-            <Text style={labelStyle}>TARİX</Text>
+        {/* Event details */}
+        <Section icon="calendar" title="Tədbir Məlumatları" cardColor={sectionCardColor} borderColor={sectionBorderColor}>
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>TƏDBİR ADI *</Text>
             <TextInput
               style={inputStyle}
-              placeholder="məs. 31 dek 2025"
+              placeholder="məs. Yay Bağ Şənliyi"
               placeholderTextColor={colors.mutedForeground}
-              value={date}
-              onChangeText={setDate}
+              value={title}
+              onChangeText={setTitle}
               returnKeyType="next"
             />
           </View>
-          <View style={styles.halfField}>
-            <Text style={labelStyle}>SAAT</Text>
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>EV SAHİBİ *</Text>
             <TextInput
               style={inputStyle}
-              placeholder="məs. 19:00"
+              placeholder="məs. Aytən və Əli Həsənov"
               placeholderTextColor={colors.mutedForeground}
-              value={time}
-              onChangeText={setTime}
+              value={hostName}
+              onChangeText={setHostName}
               returnKeyType="next"
             />
           </View>
-        </View>
+        </Section>
 
-        <Text style={labelStyle}>YER</Text>
-        <TextInput
-          style={inputStyle}
-          placeholder="məs. Şəhriyar Restoran, Bakı"
-          placeholderTextColor={colors.mutedForeground}
-          value={location}
-          onChangeText={setLocation}
-          returnKeyType="next"
-        />
+        {/* Date & Time */}
+        <Section icon="time-outline" title="Zaman və Yer" cardColor={sectionCardColor} borderColor={sectionBorderColor}>
+          <View style={styles.rowFields}>
+            <View style={styles.halfField}>
+              <Text style={[styles.label, { color: colors.mutedForeground }]}>TARİX</Text>
+              <DateTimeInput
+                value={date}
+                onChange={setDate}
+                mode="date"
+                placeholder="Tarix seçin"
+              />
+            </View>
+            <View style={styles.halfField}>
+              <Text style={[styles.label, { color: colors.mutedForeground }]}>SAAT</Text>
+              <DateTimeInput
+                value={time}
+                onChange={setTime}
+                mode="time"
+                placeholder="Saat seçin"
+              />
+            </View>
+          </View>
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>YER</Text>
+            <TextInput
+              style={inputStyle}
+              placeholder="məs. Şəhriyar Restoran, Bakı"
+              placeholderTextColor={colors.mutedForeground}
+              value={location}
+              onChangeText={setLocation}
+              returnKeyType="next"
+            />
+          </View>
+        </Section>
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Mesaj</Text>
+        {/* Description */}
+        <Section icon="chatbubble-outline" title="Mesaj" cardColor={sectionCardColor} borderColor={sectionBorderColor}>
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>AÇIQLAMA</Text>
+            <TextInput
+              style={[inputStyle, styles.textArea]}
+              placeholder="Şəxsi mesaj və ya tədbir haqqında ətraflı məlumat yazın…"
+              placeholderTextColor={colors.mutedForeground}
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+            />
+          </View>
+        </Section>
 
-        <Text style={labelStyle}>AÇIQLAMA</Text>
-        <TextInput
-          style={[inputStyle, styles.textArea]}
-          placeholder="Şəxsi mesaj və ya tədbir haqqında ətraflı məlumat yazın…"
-          placeholderTextColor={colors.mutedForeground}
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={4}
-          textAlignVertical="top"
-        />
-
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Mövzu</Text>
-        <View style={styles.themeWrapper}>
+        {/* Theme */}
+        <View style={[styles.themeSection, { backgroundColor: sectionCardColor, borderColor: sectionBorderColor }]}>
+          <View style={[styles.sectionHeader, { paddingHorizontal: 16 }]}>
+            <Ionicons name="color-palette-outline" size={16} color={colors.primary} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Mövzu</Text>
+          </View>
           <ThemeSelector selected={theme} onSelect={setTheme} />
+          <View style={{ height: 4 }} />
         </View>
       </KeyboardAwareScrollViewCompat>
     </View>
@@ -200,71 +243,96 @@ export default function CreateScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  headerGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
+    paddingHorizontal: 18,
+    paddingBottom: 16,
     gap: 12,
   },
-  headerBtn: {
-    width: 36,
-    height: 36,
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,
     fontSize: 18,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: -0.3,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: -0.4,
   },
   saveBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 22,
   },
   saveBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
   },
   form: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    gap: 12,
+  },
+  section: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    gap: 12,
+  },
+  themeSection: {
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingTop: 16,
+    paddingBottom: 8,
+    gap: 10,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+    marginBottom: 2,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    letterSpacing: -0.3,
-    marginTop: 4,
-    marginBottom: 4,
+    letterSpacing: -0.2,
+  },
+  fieldGroup: {
+    gap: 6,
   },
   label: {
     fontSize: 10,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: 1,
-    marginBottom: 4,
-    marginTop: 8,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 1.2,
   },
   input: {
     borderWidth: 1.5,
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
+    paddingVertical: 13,
+    fontSize: 15,
   },
   textArea: {
     height: 110,
-    paddingTop: 12,
+    paddingTop: 13,
   },
-  row: {
+  rowFields: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   halfField: {
     flex: 1,
-  },
-  themeWrapper: {
-    marginHorizontal: -20,
+    gap: 6,
   },
 });

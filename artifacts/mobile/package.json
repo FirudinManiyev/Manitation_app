@@ -56,7 +56,8 @@
     "zod-validation-error": "^3.4.0"
   },
   "dependencies": {
-    "expo-sharing": "^57.0.2",
-    "react-native-view-shot": "^5.1.1"
+    "@react-native-community/datetimepicker": "^8.4.4",
+    "expo-sharing": "^14.0.8",
+    "react-native-view-shot": "^4.0.3"
   }
 }

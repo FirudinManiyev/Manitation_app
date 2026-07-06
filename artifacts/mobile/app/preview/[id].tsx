@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,7 +30,6 @@ export default function PreviewScreen() {
   const [sharing, setSharing] = useState(false);
 
   const invitation = id ? getInvitation(id) : undefined;
-
   const topPad = insets.top + (Platform.OS === 'web' ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === 'web' ? 34 : 0);
 
@@ -37,12 +37,12 @@ export default function PreviewScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { paddingTop: topPad + 12 }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn}>
-            <Ionicons name="chevron-back" size={24} color={colors.foreground} />
+          <TouchableOpacity onPress={() => router.back()} style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Ionicons name="chevron-back" size={22} color={colors.foreground} />
           </TouchableOpacity>
         </View>
         <View style={styles.notFound}>
-          <Ionicons name="mail-outline" size={48} color={colors.mutedForeground} />
+          <Ionicons name="mail-open-outline" size={52} color={colors.mutedForeground} />
           <Text style={[styles.notFoundText, { color: colors.mutedForeground }]}>
             Dəvətnamə tapılmadı
           </Text>
@@ -56,37 +56,24 @@ export default function PreviewScreen() {
   const handleShare = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSharing(true);
-
     try {
       if (Platform.OS === 'web') {
-        // Web fallback — share as text
-        const message = buildShareText(invitation);
+        const msg = buildShareText(invitation);
         if (typeof navigator !== 'undefined' && navigator.share) {
-          await navigator.share({ title: invitation.title, text: message });
+          await navigator.share({ title: invitation.title, text: msg });
         } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          await navigator.clipboard.writeText(message);
+          await navigator.clipboard.writeText(msg);
           Alert.alert('Kopyalandı!', 'Dəvətnamə buferə kopyalandı.');
         }
         return;
       }
-
-      // Native — capture as image and share
       if (!previewRef.current) return;
-      const uri = await captureRef(previewRef, {
-        format: 'png',
-        quality: 1,
-        result: 'tmpfile',
-      });
-
+      const uri = await captureRef(previewRef, { format: 'png', quality: 1, result: 'tmpfile' });
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
-        await Sharing.shareAsync(uri, {
-          mimeType: 'image/png',
-          dialogTitle: invitation.title,
-          UTI: 'public.png',
-        });
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: invitation.title, UTI: 'public.png' });
       } else {
-        Alert.alert('Paylaşmaq mümkün deyil', 'Cihazınız paylaşma funksiyasını dəstəkləmir.');
+        Alert.alert('Paylaşmaq mümkün deyil', 'Cihazınız bu funksiyanı dəstəkləmir.');
       }
     } catch (err) {
       console.warn('Share error:', err);
@@ -95,14 +82,10 @@ export default function PreviewScreen() {
     }
   };
 
-  const handleEdit = () => {
-    router.push(`/create?id=${invitation.id}`);
-  };
-
   const handleDelete = () => {
     Alert.alert(
       'Dəvətnaməni Sil',
-      `"${invitation.title}" dəvətnaməsini silmək istədiyinizə əminsiniz?`,
+      `"${invitation.title}" silinsin?`,
       [
         { text: 'Ləğv et', style: 'cancel' },
         {
@@ -120,25 +103,44 @@ export default function PreviewScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {/* Subtle themed background tint */}
+      <LinearGradient
+        colors={[theme.accent + '12', colors.background]}
+        style={[styles.bgGradient, { height: topPad + 160 }]}
+        pointerEvents="none"
+      />
+
       {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn} hitSlop={12}>
-          <Ionicons name="chevron-back" size={24} color={colors.foreground} />
+      <View style={[styles.header, { paddingTop: topPad + 14 }]}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          hitSlop={12}
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.foreground} />
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
-          <View style={[styles.themeChip, { backgroundColor: theme.accent + '20' }]}>
-            <Ionicons name={theme.icon} size={12} color={theme.accent} />
+          <View style={[styles.themeChip, { backgroundColor: theme.accent + '20', borderColor: theme.accent + '40' }]}>
+            <Ionicons name={theme.icon} size={13} color={theme.accent} />
             <Text style={[styles.themeChipText, { color: theme.accent }]}>{theme.name}</Text>
           </View>
         </View>
 
-        <View style={styles.headerActions}>
-          <TouchableOpacity onPress={handleEdit} style={styles.headerBtn} hitSlop={12}>
-            <Ionicons name="pencil-outline" size={20} color={colors.foreground} />
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            onPress={() => router.push(`/create?id=${invitation.id}`)}
+            style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+            hitSlop={12}
+          >
+            <Ionicons name="pencil-outline" size={18} color={colors.foreground} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleDelete} style={styles.headerBtn} hitSlop={12}>
-            <Ionicons name="trash-outline" size={20} color={colors.destructive} />
+          <TouchableOpacity
+            onPress={handleDelete}
+            style={[styles.iconBtn, { backgroundColor: colors.destructive + '15', borderColor: colors.destructive + '30' }]}
+            hitSlop={12}
+          >
+            <Ionicons name="trash-outline" size={18} color={colors.destructive} />
           </TouchableOpacity>
         </View>
       </View>
@@ -146,51 +148,71 @@ export default function PreviewScreen() {
       {/* Scrollable preview */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad + 120 }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad + 130 }]}
       >
-        {/* Capturable area */}
+        {/* Capturable invitation card */}
         <View style={styles.previewWrapper} ref={previewRef} collapsable={false}>
           <InvitationPreview invitation={invitation} />
         </View>
 
-        {/* Info below card */}
+        {/* Info below */}
         <View style={styles.infoSection}>
-          <Text style={[styles.infoTitle, { color: colors.foreground }]}>
-            {invitation.title}
-          </Text>
+          <Text style={[styles.infoTitle, { color: colors.foreground }]}>{invitation.title}</Text>
           {invitation.hostName ? (
-            <Text style={[styles.infoHost, { color: colors.mutedForeground }]}>
-              Ev sahibi: {invitation.hostName}
-            </Text>
+            <View style={styles.infoHostRow}>
+              <Ionicons name="person-outline" size={14} color={colors.mutedForeground} />
+              <Text style={[styles.infoHost, { color: colors.mutedForeground }]}>
+                {invitation.hostName}
+              </Text>
+            </View>
           ) : null}
         </View>
+
+        {/* Quick info chips */}
+        {(invitation.date || invitation.location) ? (
+          <View style={styles.chipsRow}>
+            {invitation.date ? (
+              <View style={[styles.infoChip, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Ionicons name="calendar-outline" size={13} color={colors.primary} />
+                <Text style={[styles.infoChipText, { color: colors.foreground }]}>
+                  {invitation.date}{invitation.time ? ` · ${invitation.time}` : ''}
+                </Text>
+              </View>
+            ) : null}
+            {invitation.location ? (
+              <View style={[styles.infoChip, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Ionicons name="location-outline" size={13} color={colors.primary} />
+                <Text style={[styles.infoChipText, { color: colors.foreground }]}>
+                  {invitation.location}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
 
-      {/* Share button */}
-      <View
-        style={[
-          styles.shareBar,
-          {
-            paddingBottom: bottomPad + 16,
-            backgroundColor: colors.background,
-            borderTopColor: colors.border,
-          },
-        ]}
-      >
+      {/* Share action bar */}
+      <View style={[styles.actionBar, { paddingBottom: bottomPad + 18, backgroundColor: colors.background + 'F0', borderTopColor: colors.border }]}>
         <TouchableOpacity
           onPress={handleShare}
           disabled={sharing}
           activeOpacity={0.85}
-          style={[styles.shareButton, { backgroundColor: theme.accent, opacity: sharing ? 0.7 : 1 }]}
+          style={styles.shareBtn}
         >
-          {sharing ? (
-            <ActivityIndicator size="small" color={theme.bg} />
-          ) : (
-            <Ionicons name="share-outline" size={20} color={theme.bg} />
-          )}
-          <Text style={[styles.shareButtonText, { color: theme.bg }]}>
-            {sharing ? 'Hazırlanır…' : 'Dəvətnaməni Paylaş'}
-          </Text>
+          <LinearGradient
+            colors={[theme.accent, theme.accent + 'BB']}
+            style={styles.shareBtnGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+          >
+            {sharing
+              ? <ActivityIndicator size="small" color={theme.bg} />
+              : <Ionicons name="share-social-outline" size={21} color={theme.bg} />
+            }
+            <Text style={[styles.shareBtnText, { color: theme.bg }]}>
+              {sharing ? 'Hazırlanır…' : 'Şəkil kimi Paylaş'}
+            </Text>
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </View>
@@ -198,110 +220,90 @@ export default function PreviewScreen() {
 }
 
 function buildShareText(inv: ReturnType<typeof useInvitations>['invitations'][number]) {
-  const lines: string[] = [];
-  lines.push('Dəvət Olunmusunuz!');
-  lines.push('');
-  lines.push(inv.title);
-  if (inv.hostName) lines.push(`Ev sahibi: ${inv.hostName}`);
-  lines.push('');
-  if (inv.date || inv.time) {
-    const when = [inv.date, inv.time].filter(Boolean).join(' saat ');
-    lines.push(`Zaman: ${when}`);
-  }
-  if (inv.location) lines.push(`Yer: ${inv.location}`);
-  if (inv.description) {
-    lines.push('');
-    lines.push(inv.description);
-  }
-  lines.push('');
-  lines.push('— Manitation tətbiqi ilə göndərildi');
+  const lines = ['🎉 Dəvət Olunmusunuz!', '', inv.title];
+  if (inv.hostName) lines.push(`👤 Ev sahibi: ${inv.hostName}`);
+  if (inv.date || inv.time) lines.push(`📅 Zaman: ${[inv.date, inv.time].filter(Boolean).join(' · ')}`);
+  if (inv.location) lines.push(`📍 Yer: ${inv.location}`);
+  if (inv.description) lines.push('', inv.description);
+  lines.push('', '— Manitation tətbiqi ilə göndərildi');
   return lines.join('\n');
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  bgGradient: { position: 'absolute', top: 0, left: 0, right: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingBottom: 12,
-    gap: 8,
+    paddingBottom: 14,
+    gap: 10,
   },
-  headerBtn: {
-    width: 36,
-    height: 36,
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerCenter: {
-    flex: 1,
-    alignItems: 'center',
-  },
+  headerCenter: { flex: 1, alignItems: 'center' },
   themeChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: 20,
+    borderWidth: 1,
   },
   themeChipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
   },
-  headerActions: {
+  headerRight: { flexDirection: 'row', gap: 8 },
+  notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  notFoundText: { fontSize: 16, fontFamily: 'Inter_400Regular' },
+  scrollContent: { paddingTop: 4 },
+  previewWrapper: { marginHorizontal: 16 },
+  infoSection: { paddingHorizontal: 22, paddingTop: 22, gap: 6 },
+  infoTitle: { fontSize: 24, fontFamily: 'Inter_700Bold', letterSpacing: -0.5 },
+  infoHostRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  infoHost: { fontSize: 15, fontFamily: 'Inter_400Regular' },
+  chipsRow: {
     flexDirection: 'row',
-    gap: 0,
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 22,
+    paddingTop: 10,
   },
-  notFound: {
-    flex: 1,
+  infoChip: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
   },
-  notFoundText: {
-    fontSize: 16,
-    fontFamily: 'Inter_400Regular',
-  },
-  scrollContent: {
-    paddingTop: 4,
-  },
-  previewWrapper: {
-    marginHorizontal: 16,
-  },
-  infoSection: {
-    paddingHorizontal: 24,
-    paddingTop: 20,
-    gap: 4,
-  },
-  infoTitle: {
-    fontSize: 22,
-    fontFamily: 'Inter_700Bold',
-    letterSpacing: -0.3,
-  },
-  infoHost: {
-    fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-  },
-  shareBar: {
+  infoChipText: { fontSize: 13, fontFamily: 'Inter_500Medium' },
+  actionBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 14,
     borderTopWidth: 1,
   },
-  shareButton: {
+  shareBtn: { borderRadius: 18, overflow: 'hidden' },
+  shareBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    paddingVertical: 16,
-    borderRadius: 16,
+    paddingVertical: 17,
+    borderRadius: 18,
   },
-  shareButtonText: {
-    fontSize: 17,
-    fontFamily: 'Inter_600SemiBold',
-  },
+  shareBtnText: { fontSize: 17, fontFamily: 'Inter_700Bold' },
 });
