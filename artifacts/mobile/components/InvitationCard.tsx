@@ -38,7 +38,7 @@ export default function InvitationCard({ invitation, onPress }: Props) {
 
         {/* Host */}
         <Text style={[styles.host, { color: colors.mutedForeground }]} numberOfLines={1}>
-          Hosted by {invitation.hostName}
+          Ev sahibi: {invitation.hostName}
         </Text>
 
         {/* Date + location row */}

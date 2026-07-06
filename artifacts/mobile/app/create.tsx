@@ -43,7 +43,7 @@ export default function CreateScreen() {
 
   const handleSave = async () => {
     if (!isValid) {
-      Alert.alert('Required fields', 'Please enter an event name and host name.');
+      Alert.alert('Tələb olunan sahələr', 'Zəhmət olmasa tədbir adı və ev sahibinin adını daxil edin.');
       return;
     }
 
@@ -93,7 +93,7 @@ export default function CreateScreen() {
           <Ionicons name="chevron-back" size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-          {isEditing ? 'Edit Invitation' : 'New Invitation'}
+          {isEditing ? 'Dəvətnaməni Düzəlt' : 'Yeni Dəvətnamə'}
         </Text>
         <TouchableOpacity
           onPress={handleSave}
@@ -104,7 +104,7 @@ export default function CreateScreen() {
           ]}
         >
           <Text style={[styles.saveBtnText, { color: isValid ? colors.primaryForeground : colors.mutedForeground }]}>
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? 'Saxlanılır…' : 'Saxla'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -116,36 +116,36 @@ export default function CreateScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.form, { paddingBottom: bottomPad + 40 }]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Event Details</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Tədbir Məlumatları</Text>
 
-        <Text style={labelStyle}>EVENT NAME *</Text>
+        <Text style={labelStyle}>TƏDBİR ADI *</Text>
         <TextInput
           style={inputStyle}
-          placeholder="e.g. Summer Garden Party"
+          placeholder="məs. Yay Bağ Şənliyi"
           placeholderTextColor={colors.mutedForeground}
           value={title}
           onChangeText={setTitle}
           returnKeyType="next"
         />
 
-        <Text style={labelStyle}>HOST NAME *</Text>
+        <Text style={labelStyle}>EV SAHİBİ *</Text>
         <TextInput
           style={inputStyle}
-          placeholder="e.g. Jane & John Smith"
+          placeholder="məs. Aytən və Əli Həsənov"
           placeholderTextColor={colors.mutedForeground}
           value={hostName}
           onChangeText={setHostName}
           returnKeyType="next"
         />
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>When & Where</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Zaman və Yer</Text>
 
         <View style={styles.row}>
           <View style={styles.halfField}>
-            <Text style={labelStyle}>DATE</Text>
+            <Text style={labelStyle}>TARİX</Text>
             <TextInput
               style={inputStyle}
-              placeholder="e.g. Dec 31, 2025"
+              placeholder="məs. 31 dek 2025"
               placeholderTextColor={colors.mutedForeground}
               value={date}
               onChangeText={setDate}
@@ -153,10 +153,10 @@ export default function CreateScreen() {
             />
           </View>
           <View style={styles.halfField}>
-            <Text style={labelStyle}>TIME</Text>
+            <Text style={labelStyle}>SAAT</Text>
             <TextInput
               style={inputStyle}
-              placeholder="e.g. 7:00 PM"
+              placeholder="məs. 19:00"
               placeholderTextColor={colors.mutedForeground}
               value={time}
               onChangeText={setTime}
@@ -165,22 +165,22 @@ export default function CreateScreen() {
           </View>
         </View>
 
-        <Text style={labelStyle}>LOCATION</Text>
+        <Text style={labelStyle}>YER</Text>
         <TextInput
           style={inputStyle}
-          placeholder="e.g. The Grand Ballroom, NYC"
+          placeholder="məs. Şəhriyar Restoran, Bakı"
           placeholderTextColor={colors.mutedForeground}
           value={location}
           onChangeText={setLocation}
           returnKeyType="next"
         />
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Message</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Mesaj</Text>
 
-        <Text style={labelStyle}>DESCRIPTION</Text>
+        <Text style={labelStyle}>AÇIQLAMA</Text>
         <TextInput
           style={[inputStyle, styles.textArea]}
-          placeholder="Add a personal message or details about the event…"
+          placeholder="Şəxsi mesaj və ya tədbir haqqında ətraflı məlumat yazın…"
           placeholderTextColor={colors.mutedForeground}
           value={description}
           onChangeText={setDescription}
@@ -189,7 +189,7 @@ export default function CreateScreen() {
           textAlignVertical="top"
         />
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Theme</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 8 }]}>Mövzu</Text>
         <View style={styles.themeWrapper}>
           <ThemeSelector selected={theme} onSelect={setTheme} />
         </View>

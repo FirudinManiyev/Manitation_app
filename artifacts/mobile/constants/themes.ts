@@ -19,7 +19,7 @@ export interface InvitationTheme {
 export const THEMES: Record<ThemeKey, InvitationTheme> = {
   celebration: {
     key: 'celebration',
-    name: 'Celebration',
+    name: 'Bayram',
     bg: '#16103A',
     cardBg: '#241B5E',
     accent: '#D4A843',
@@ -31,7 +31,7 @@ export const THEMES: Record<ThemeKey, InvitationTheme> = {
   },
   wedding: {
     key: 'wedding',
-    name: 'Wedding',
+    name: 'Toy',
     bg: '#280B1A',
     cardBg: '#3D1030',
     accent: '#F0A0C0',
@@ -43,7 +43,7 @@ export const THEMES: Record<ThemeKey, InvitationTheme> = {
   },
   birthday: {
     key: 'birthday',
-    name: 'Birthday',
+    name: 'Ad Günü',
     bg: '#1A0A30',
     cardBg: '#2E1055',
     accent: '#FF6B9D',
@@ -55,7 +55,7 @@ export const THEMES: Record<ThemeKey, InvitationTheme> = {
   },
   corporate: {
     key: 'corporate',
-    name: 'Corporate',
+    name: 'Korporativ',
     bg: '#050A18',
     cardBg: '#0D1B30',
     accent: '#60A5FA',
@@ -67,7 +67,7 @@ export const THEMES: Record<ThemeKey, InvitationTheme> = {
   },
   garden: {
     key: 'garden',
-    name: 'Garden',
+    name: 'Bağça',
     bg: '#041210',
     cardBg: '#0A2018',
     accent: '#4ADE80',

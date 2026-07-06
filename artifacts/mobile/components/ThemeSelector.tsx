@@ -41,7 +41,7 @@ export default function ThemeSelector({ selected, onSelect }: Props) {
   const colors = useColors();
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { color: colors.mutedForeground }]}>THEME</Text>
+      <Text style={[styles.label, { color: colors.mutedForeground }]}>MÖVZU</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

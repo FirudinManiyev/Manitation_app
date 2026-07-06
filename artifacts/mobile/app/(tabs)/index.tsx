@@ -51,9 +51,9 @@ export default function HomeScreen() {
       <View style={[styles.emptyIconWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Ionicons name="mail-outline" size={40} color={colors.mutedForeground} />
       </View>
-      <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No invitations yet</Text>
+      <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Hələ dəvətnamə yoxdur</Text>
       <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
-        Create your first invitation and{'\n'}share it with the people you love
+        İlk dəvətnamənizi yaradın{'\n'}və sevdiklərinizlə paylaşın
       </Text>
     </View>
   );
@@ -66,11 +66,11 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 20 }]}>
         <View>
-          <Text style={[styles.appName, { color: colors.primary }]}>Invitely</Text>
+          <Text style={[styles.appName, { color: colors.primary }]}>Manitation</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {invitations.length > 0
-              ? `${invitations.length} invitation${invitations.length !== 1 ? 's' : ''}`
-              : 'Create beautiful invitations'}
+              ? `${invitations.length} dəvətnamə`
+              : 'Gözəl dəvətnamələr yaradın'}
           </Text>
         </View>
         <View style={[styles.logoWrap, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '40' }]}>

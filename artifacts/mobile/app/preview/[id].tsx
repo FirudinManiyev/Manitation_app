@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,44 +6,27 @@ import {
   TouchableOpacity,
   StyleSheet,
   Platform,
-  Share,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
 import { useColors } from '@/hooks/useColors';
 import { useInvitations } from '@/context/InvitationsContext';
 import InvitationPreview from '@/components/InvitationPreview';
 import { THEMES } from '@/constants/themes';
-
-function formatShareText(invitation: ReturnType<typeof useInvitations>['invitations'][number]) {
-  const lines: string[] = [];
-  lines.push(`You're Invited!`);
-  lines.push('');
-  lines.push(invitation.title);
-  if (invitation.hostName) lines.push(`Hosted by ${invitation.hostName}`);
-  lines.push('');
-  if (invitation.date || invitation.time) {
-    const when = [invitation.date, invitation.time].filter(Boolean).join(' at ');
-    lines.push(`When: ${when}`);
-  }
-  if (invitation.location) lines.push(`Where: ${invitation.location}`);
-  if (invitation.description) {
-    lines.push('');
-    lines.push(invitation.description);
-  }
-  lines.push('');
-  lines.push('— Sent via Invitely');
-  return lines.join('\n');
-}
 
 export default function PreviewScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getInvitation, deleteInvitation } = useInvitations();
+  const previewRef = useRef<View>(null);
+  const [sharing, setSharing] = useState(false);
 
   const invitation = id ? getInvitation(id) : undefined;
 
@@ -61,7 +44,7 @@ export default function PreviewScreen() {
         <View style={styles.notFound}>
           <Ionicons name="mail-outline" size={48} color={colors.mutedForeground} />
           <Text style={[styles.notFoundText, { color: colors.mutedForeground }]}>
-            Invitation not found
+            Dəvətnamə tapılmadı
           </Text>
         </View>
       </View>
@@ -72,16 +55,43 @@ export default function PreviewScreen() {
 
   const handleShare = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const message = formatShareText(invitation);
-    if (Platform.OS === 'web') {
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: invitation.title, text: message });
-      } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(message);
-        Alert.alert('Copied!', 'Invitation copied to clipboard.');
+    setSharing(true);
+
+    try {
+      if (Platform.OS === 'web') {
+        // Web fallback — share as text
+        const message = buildShareText(invitation);
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          await navigator.share({ title: invitation.title, text: message });
+        } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          await navigator.clipboard.writeText(message);
+          Alert.alert('Kopyalandı!', 'Dəvətnamə buferə kopyalandı.');
+        }
+        return;
       }
-    } else {
-      await Share.share({ message, title: invitation.title });
+
+      // Native — capture as image and share
+      if (!previewRef.current) return;
+      const uri = await captureRef(previewRef, {
+        format: 'png',
+        quality: 1,
+        result: 'tmpfile',
+      });
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(uri, {
+          mimeType: 'image/png',
+          dialogTitle: invitation.title,
+          UTI: 'public.png',
+        });
+      } else {
+        Alert.alert('Paylaşmaq mümkün deyil', 'Cihazınız paylaşma funksiyasını dəstəkləmir.');
+      }
+    } catch (err) {
+      console.warn('Share error:', err);
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -91,12 +101,12 @@ export default function PreviewScreen() {
 
   const handleDelete = () => {
     Alert.alert(
-      'Delete Invitation',
-      `Are you sure you want to delete "${invitation.title}"?`,
+      'Dəvətnaməni Sil',
+      `"${invitation.title}" dəvətnaməsini silmək istədiyinizə əminsiniz?`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Ləğv et', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Sil',
           style: 'destructive',
           onPress: async () => {
             await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -138,7 +148,8 @@ export default function PreviewScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad + 120 }]}
       >
-        <View style={styles.previewWrapper}>
+        {/* Capturable area */}
+        <View style={styles.previewWrapper} ref={previewRef} collapsable={false}>
           <InvitationPreview invitation={invitation} />
         </View>
 
@@ -149,7 +160,7 @@ export default function PreviewScreen() {
           </Text>
           {invitation.hostName ? (
             <Text style={[styles.infoHost, { color: colors.mutedForeground }]}>
-              Hosted by {invitation.hostName}
+              Ev sahibi: {invitation.hostName}
             </Text>
           ) : null}
         </View>
@@ -168,15 +179,43 @@ export default function PreviewScreen() {
       >
         <TouchableOpacity
           onPress={handleShare}
+          disabled={sharing}
           activeOpacity={0.85}
-          style={[styles.shareButton, { backgroundColor: theme.accent }]}
+          style={[styles.shareButton, { backgroundColor: theme.accent, opacity: sharing ? 0.7 : 1 }]}
         >
-          <Ionicons name="share-outline" size={20} color={theme.bg} />
-          <Text style={[styles.shareButtonText, { color: theme.bg }]}>Share Invitation</Text>
+          {sharing ? (
+            <ActivityIndicator size="small" color={theme.bg} />
+          ) : (
+            <Ionicons name="share-outline" size={20} color={theme.bg} />
+          )}
+          <Text style={[styles.shareButtonText, { color: theme.bg }]}>
+            {sharing ? 'Hazırlanır…' : 'Dəvətnaməni Paylaş'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
+}
+
+function buildShareText(inv: ReturnType<typeof useInvitations>['invitations'][number]) {
+  const lines: string[] = [];
+  lines.push('Dəvət Olunmusunuz!');
+  lines.push('');
+  lines.push(inv.title);
+  if (inv.hostName) lines.push(`Ev sahibi: ${inv.hostName}`);
+  lines.push('');
+  if (inv.date || inv.time) {
+    const when = [inv.date, inv.time].filter(Boolean).join(' saat ');
+    lines.push(`Zaman: ${when}`);
+  }
+  if (inv.location) lines.push(`Yer: ${inv.location}`);
+  if (inv.description) {
+    lines.push('');
+    lines.push(inv.description);
+  }
+  lines.push('');
+  lines.push('— Manitation tətbiqi ilə göndərildi');
+  return lines.join('\n');
 }
 
 const styles = StyleSheet.create({

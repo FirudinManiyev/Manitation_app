@@ -45,14 +45,14 @@ export default function InvitationPreview({ invitation }: Props) {
 
           <Ornament color={theme.accent} />
 
-          {/* You're Invited headline */}
+          {/* Headline */}
           <Text style={[styles.headline, { color: theme.subtext }]}>
-            You're Invited
+            Dəvət Olunmusunuz
           </Text>
 
           {/* Event title */}
           <Text style={[styles.eventTitle, { color: theme.text }]}>
-            {invitation.title || 'Your Event'}
+            {invitation.title || 'Tədbir adı'}
           </Text>
 
           <Ornament color={theme.accent} />
@@ -62,7 +62,7 @@ export default function InvitationPreview({ invitation }: Props) {
             {invitation.hostName ? (
               <View style={styles.detailRow}>
                 <Ionicons name="person-outline" size={14} color={theme.accent} />
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Host</Text>
+                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Ev sahibi</Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>
                   {invitation.hostName}
                 </Text>
@@ -72,7 +72,7 @@ export default function InvitationPreview({ invitation }: Props) {
             {(invitation.date || invitation.time) ? (
               <View style={styles.detailRow}>
                 <Ionicons name="calendar-outline" size={14} color={theme.accent} />
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>When</Text>
+                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Zaman</Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>
                   {[invitation.date, invitation.time].filter(Boolean).join(' · ')}
                 </Text>
@@ -82,7 +82,7 @@ export default function InvitationPreview({ invitation }: Props) {
             {invitation.location ? (
               <View style={styles.detailRow}>
                 <Ionicons name="location-outline" size={14} color={theme.accent} />
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Where</Text>
+                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Yer</Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>
                   {invitation.location}
                 </Text>
@@ -102,7 +102,7 @@ export default function InvitationPreview({ invitation }: Props) {
           <Ornament color={theme.accent} />
 
           <Text style={[styles.rsvpText, { color: theme.accent }]}>
-            We hope to see you there
+            Sizi görməyi ümid edirik
           </Text>
 
         </View>
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    width: 38,
+    width: 60,
   },
   detailValue: {
     fontSize: 14,
