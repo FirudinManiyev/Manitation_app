@@ -105,9 +105,8 @@ export default function PreviewScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Subtle themed background tint */}
       <LinearGradient
-        colors={[theme.accent + '12', colors.background]}
-        style={[styles.bgGradient, { height: topPad + 160 }]}
-        pointerEvents="none"
+        colors={[theme.accent + '18', theme.accent + '06', colors.background]}
+        style={[styles.bgGradient, { height: topPad + 200 }]}
       />
 
       {/* Header */}

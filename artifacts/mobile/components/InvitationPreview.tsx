@@ -9,15 +9,25 @@ interface Props {
   invitation: Invitation;
 }
 
-function Ornament({ color }: { color: string }) {
+/** Decorative divider with dots + diamond */
+function OrnamentDivider({ color }: { color: string }) {
   return (
-    <View style={styles.ornamentRow}>
-      <View style={[styles.ornamentLine, { backgroundColor: color + '50' }]} />
+    <View style={styles.ornament}>
+      <View style={[styles.ornamentLine, { backgroundColor: color + '40' }]} />
       <View style={[styles.ornamentDot, { backgroundColor: color + '80' }]} />
-      <View style={[styles.ornamentDiamond, { borderColor: color }]} />
+      <View style={[styles.ornamentDot, { backgroundColor: color }]} />
+      <View style={[styles.ornamentDiamond, { borderColor: color + 'CC' }]} />
+      <View style={[styles.ornamentDot, { backgroundColor: color }]} />
       <View style={[styles.ornamentDot, { backgroundColor: color + '80' }]} />
-      <View style={[styles.ornamentLine, { backgroundColor: color + '50' }]} />
+      <View style={[styles.ornamentLine, { backgroundColor: color + '40' }]} />
     </View>
+  );
+}
+
+/** Corner ornament placed absolutely */
+function CornerFleur({ color, style }: { color: string; style: object }) {
+  return (
+    <Text style={[styles.cornerFleur, { color: color + '50' }, style]}>✦</Text>
   );
 }
 
@@ -26,100 +36,111 @@ export default function InvitationPreview({ invitation }: Props) {
 
   return (
     <LinearGradient
-      colors={theme.gradient}
+      colors={[theme.gradient[0], theme.gradient[1], theme.gradient[2]]}
       style={styles.container}
-      start={{ x: 0.2, y: 0 }}
-      end={{ x: 0.8, y: 1 }}
+      start={{ x: 0.15, y: 0 }}
+      end={{ x: 0.85, y: 1 }}
     >
-      {/* Subtle corner glow */}
-      <View style={[styles.cornerGlow, { backgroundColor: theme.accent }]} />
+      {/* Background radial glows for depth */}
+      <View style={[styles.bgGlow1, { backgroundColor: theme.accent }]} />
+      <View style={[styles.bgGlow2, { backgroundColor: theme.accent }]} />
 
-      {/* Outer frame */}
-      <View style={[styles.frame, { borderColor: theme.accent + '40' }]}>
-        <View style={[styles.innerFrame, { borderColor: theme.accent + '20' }]}>
+      {/* Corner flourishes */}
+      <CornerFleur color={theme.accent} style={styles.cornerTL} />
+      <CornerFleur color={theme.accent} style={styles.cornerTR} />
+      <CornerFleur color={theme.accent} style={styles.cornerBL} />
+      <CornerFleur color={theme.accent} style={styles.cornerBR} />
 
-          {/* Icon + category */}
-          <View style={styles.topSection}>
-            <LinearGradient
-              colors={[theme.accent + '30', theme.accent + '10']}
-              style={styles.iconCircle}
-            >
-              <Ionicons name={theme.icon} size={30} color={theme.accent} />
-            </LinearGradient>
-            <View style={[styles.categoryChip, { backgroundColor: theme.accent + '20', borderColor: theme.accent + '40' }]}>
-              <Text style={[styles.categoryLabel, { color: theme.accent }]}>
-                {theme.name.toUpperCase()}
+      {/* Outer border frame */}
+      <View style={[styles.outerFrame, { borderColor: theme.accent + '35' }]}>
+        {/* Inner border frame */}
+        <View style={[styles.innerFrame, { borderColor: theme.accent + '18' }]}>
+
+          {/* ── Top crest section ── */}
+          <View style={styles.crestSection}>
+            {/* Decorative lines above icon */}
+            <View style={styles.crestLines}>
+              <View style={[styles.crestLine, styles.crestLineLong, { backgroundColor: theme.accent + '40' }]} />
+              <View style={[styles.crestLine, styles.crestLineMid, { backgroundColor: theme.accent + '60' }]} />
+              <View style={[styles.crestLine, styles.crestLineShort, { backgroundColor: theme.accent + '80' }]} />
+            </View>
+
+            {/* Icon badge */}
+            <View style={[styles.iconRing, { borderColor: theme.accent + '60' }]}>
+              <View style={[styles.iconRingInner, { borderColor: theme.accent + '35' }]}>
+                <LinearGradient
+                  colors={[theme.accent + '38', theme.accent + '15', 'transparent']}
+                  style={styles.iconGrad}
+                >
+                  <Ionicons name={theme.icon} size={32} color={theme.accent} />
+                </LinearGradient>
+              </View>
+            </View>
+
+            {/* Category chip */}
+            <View style={[styles.categoryChip, { backgroundColor: theme.accent + '18', borderColor: theme.accent + '45' }]}>
+              <Text style={[styles.categoryText, { color: theme.accent }]}>
+                ✦ {theme.name.toUpperCase()} ✦
               </Text>
             </View>
           </View>
 
-          <Ornament color={theme.accent} />
+          <OrnamentDivider color={theme.accent} />
 
-          {/* Headline */}
+          {/* ── Headline ── */}
           <Text style={[styles.headline, { color: theme.subtext }]}>
-            — Dəvət Olunmusunuz —
+            — Sizi dəvət edirik —
           </Text>
 
-          {/* Event title */}
+          {/* ── Event title ── */}
           <Text style={[styles.eventTitle, { color: theme.text }]}>
             {invitation.title || 'Tədbir Adı'}
           </Text>
 
-          <Ornament color={theme.accent} />
+          <OrnamentDivider color={theme.accent} />
 
-          {/* Details block */}
-          <View style={[styles.detailsBlock, { backgroundColor: theme.accent + '10', borderColor: theme.accent + '20' }]}>
+          {/* ── Details block ── */}
+          <View style={[styles.detailsCard, { backgroundColor: theme.accent + '0C', borderColor: theme.accent + '25' }]}>
             {invitation.hostName ? (
-              <View style={styles.detailRow}>
-                <View style={[styles.detailIcon, { backgroundColor: theme.accent + '20' }]}>
-                  <Ionicons name="person-outline" size={12} color={theme.accent} />
-                </View>
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Ev sahibi</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>
-                  {invitation.hostName}
-                </Text>
-              </View>
+              <DetailRow icon="person-outline" label="Ev sahibi" value={invitation.hostName} theme={theme} />
             ) : null}
-
             {(invitation.date || invitation.time) ? (
-              <View style={styles.detailRow}>
-                <View style={[styles.detailIcon, { backgroundColor: theme.accent + '20' }]}>
-                  <Ionicons name="calendar-outline" size={12} color={theme.accent} />
-                </View>
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Zaman</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>
-                  {[invitation.date, invitation.time].filter(Boolean).join(' · ')}
-                </Text>
-              </View>
+              <DetailRow
+                icon="calendar-outline"
+                label="Zaman"
+                value={[invitation.date, invitation.time].filter(Boolean).join(' · ')}
+                theme={theme}
+              />
             ) : null}
-
             {invitation.location ? (
-              <View style={styles.detailRow}>
-                <View style={[styles.detailIcon, { backgroundColor: theme.accent + '20' }]}>
-                  <Ionicons name="location-outline" size={12} color={theme.accent} />
-                </View>
-                <Text style={[styles.detailLabel, { color: theme.subtext }]}>Yer</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>
-                  {invitation.location}
-                </Text>
-              </View>
+              <DetailRow icon="location-outline" label="Məkan" value={invitation.location} theme={theme} />
             ) : null}
           </View>
 
+          {/* ── Description ── */}
           {invitation.description ? (
-            <>
-              <View style={[styles.descDivider, { backgroundColor: theme.accent + '25' }]} />
-              <Text style={[styles.description, { color: theme.subtext }]}>
+            <View style={[styles.descBox, { borderColor: theme.accent + '20' }]}>
+              <Text style={[styles.descText, { color: theme.subtext }]}>
                 ❝ {invitation.description} ❞
               </Text>
-            </>
+            </View>
           ) : null}
 
-          <Ornament color={theme.accent} />
-
-          <Text style={[styles.rsvpText, { color: theme.accent }]}>
-            ✦ Sizi görməyi ümid edirik ✦
-          </Text>
+          {/* ── RSVP seal ── */}
+          <View style={styles.rsvpSection}>
+            <OrnamentDivider color={theme.accent} />
+            <View style={[styles.rsvpSeal, { borderColor: theme.accent + '50' }]}>
+              <LinearGradient
+                colors={[theme.accent + '20', theme.accent + '08']}
+                style={styles.rsvpSealGrad}
+              >
+                <Text style={[styles.rsvpLine1, { color: theme.accent }]}>✦ ✦ ✦</Text>
+                <Text style={[styles.rsvpLine2, { color: theme.text }]}>Sizi görməyi</Text>
+                <Text style={[styles.rsvpLine2, { color: theme.text }]}>ümid edirik</Text>
+                <Text style={[styles.rsvpLine1, { color: theme.accent }]}>✦ ✦ ✦</Text>
+              </LinearGradient>
+            </View>
+          </View>
 
         </View>
       </View>
@@ -127,135 +148,228 @@ export default function InvitationPreview({ invitation }: Props) {
   );
 }
 
+function DetailRow({
+  icon,
+  label,
+  value,
+  theme,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  value: string;
+  theme: (typeof THEMES)[keyof typeof THEMES];
+}) {
+  return (
+    <View style={styles.detailRow}>
+      <View style={[styles.detailIconWrap, { backgroundColor: theme.accent + '20' }]}>
+        <Ionicons name={icon} size={12} color={theme.accent} />
+      </View>
+      <Text style={[styles.detailLabel, { color: theme.subtext }]}>{label}</Text>
+      <Text style={[styles.detailValue, { color: theme.text }]} numberOfLines={2}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 24,
-    padding: 14,
+    borderRadius: 26,
+    padding: 16,
     overflow: 'hidden',
   },
-  cornerGlow: {
+  bgGlow1: {
     position: 'absolute',
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    top: -100,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    top: -120,
     right: -60,
-    opacity: 0.08,
+    opacity: 0.07,
   },
-  frame: {
+  bgGlow2: {
+    position: 'absolute',
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    bottom: -80,
+    left: -40,
+    opacity: 0.05,
+  },
+  cornerFleur: {
+    position: 'absolute',
+    fontSize: 22,
+    zIndex: 1,
+  },
+  cornerTL: { top: 20, left: 20 },
+  cornerTR: { top: 20, right: 20 },
+  cornerBL: { bottom: 20, left: 20 },
+  cornerBR: { bottom: 20, right: 20 },
+  outerFrame: {
     borderWidth: 1,
     borderRadius: 16,
-    padding: 5,
+    padding: 6,
   },
   innerFrame: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 11,
     padding: 22,
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
-  topSection: {
+  crestSection: {
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    width: '100%',
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  crestLines: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  crestLine: {
+    height: 1,
+  },
+  crestLineLong: { width: 80 },
+  crestLineMid: { width: 50 },
+  crestLineShort: { width: 26 },
+  iconRing: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 1.5,
+    padding: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconRingInner: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 34,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  iconGrad: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoryChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 5,
     borderRadius: 20,
     borderWidth: 1,
   },
-  categoryLabel: {
+  categoryText: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    letterSpacing: 3,
+    letterSpacing: 2,
   },
-  ornamentRow: {
+  ornament: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    gap: 6,
+    gap: 5,
   },
   ornamentLine: {
     flex: 1,
     height: 1,
   },
   ornamentDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
   },
   ornamentDiamond: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderWidth: 1.5,
     transform: [{ rotate: '45deg' }],
   },
   headline: {
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
-    letterSpacing: 1.5,
+    letterSpacing: 2,
     fontStyle: 'italic',
   },
   eventTitle: {
-    fontSize: 28,
+    fontSize: 30,
     fontFamily: 'Inter_700Bold',
     textAlign: 'center',
-    letterSpacing: -0.5,
-    lineHeight: 35,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
-  detailsBlock: {
+  detailsCard: {
     width: '100%',
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 12,
   },
   detailRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    alignItems: 'flex-start',
+    gap: 9,
   },
-  detailIcon: {
+  detailIconWrap: {
     width: 22,
     height: 22,
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 1,
   },
   detailLabel: {
-    fontSize: 10,
-    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    width: 56,
+    width: 54,
+    lineHeight: 22,
   },
   detailValue: {
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
     flex: 1,
+    lineHeight: 20,
   },
-  descDivider: {
-    width: '80%',
-    height: 1,
+  descBox: {
+    width: '100%',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  description: {
+  descText: {
     fontSize: 13,
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
-    lineHeight: 21,
+    lineHeight: 22,
     fontStyle: 'italic',
   },
-  rsvpText: {
-    fontSize: 11,
+  rsvpSection: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 14,
+  },
+  rsvpSeal: {
+    borderWidth: 1.5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    width: '80%',
+  },
+  rsvpSealGrad: {
+    alignItems: 'center',
+    paddingVertical: 14,
+    gap: 4,
+  },
+  rsvpLine1: {
+    fontSize: 12,
+    letterSpacing: 5,
+  },
+  rsvpLine2: {
+    fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
   },
 });

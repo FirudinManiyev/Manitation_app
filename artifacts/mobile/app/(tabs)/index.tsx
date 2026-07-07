@@ -17,6 +17,7 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
+  withSequence,
 } from 'react-native-reanimated';
 import { useColors } from '@/hooks/useColors';
 import { useInvitations, type Invitation } from '@/context/InvitationsContext';
@@ -33,9 +34,11 @@ export default function HomeScreen() {
   }));
 
   const handleCreate = async () => {
-    fabScale.value = withSpring(0.82, { duration: 80 }, () => {
-      fabScale.value = withSpring(1, { duration: 250 });
-    });
+    fabScale.value = withSequence(
+      withSpring(0.85, { duration: 90 }),
+      withSpring(1.05, { duration: 120 }),
+      withSpring(1, { duration: 200 }),
+    );
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/create');
   };
@@ -50,55 +53,49 @@ export default function HomeScreen() {
   const topPad = insets.top + (Platform.OS === 'web' ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === 'web' ? 34 : 0);
 
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <View style={[styles.emptyIconOuter, { borderColor: colors.border }]}>
-        <View style={[styles.emptyIconInner, { backgroundColor: colors.card }]}>
-          <Ionicons name="mail-open-outline" size={44} color={colors.primary} />
-        </View>
-      </View>
-      <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-        Hələ dəvətnamə yoxdur
-      </Text>
-      <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
-        İlk dəvətnamənizi yaradın{'\n'}və sevdiklərinizlə paylaşın
-      </Text>
-      <TouchableOpacity
-        onPress={handleCreate}
-        style={[styles.emptyBtn, { backgroundColor: colors.primary }]}
-      >
-        <Ionicons name="add" size={18} color={colors.primaryForeground} />
-        <Text style={[styles.emptyBtnText, { color: colors.primaryForeground }]}>
-          Dəvətnamə Yarat
-        </Text>
-      </TouchableOpacity>
-    </View>
-  );
-
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Gradient header tint */}
+      {/* Premium multi-stop header gradient */}
       <LinearGradient
-        colors={[colors.primary + '22', colors.background]}
-        style={[styles.headerGradient, { height: topPad + 140 }]}
+        colors={[colors.primary + '28', colors.primary + '0C', colors.background]}
+        style={[styles.headerGradient, { height: topPad + 180 }]}
         start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 1 }}
       />
 
       {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 16 }]}>
+      <View style={[styles.header, { paddingTop: topPad + 20 }]}>
         <View style={styles.headerText}>
-          <Text style={[styles.appName, { color: colors.primary }]}>Manitation</Text>
+          {/* Eyebrow */}
+          <View style={styles.eyebrowRow}>
+            <View style={[styles.eyebrowDot, { backgroundColor: colors.primary }]} />
+            <Text style={[styles.eyebrow, { color: colors.primary }]}>DƏVƏTNAMƏ TƏTBİQİ</Text>
+          </View>
+          <Text style={[styles.appName, { color: colors.foreground }]}>Manitation</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {invitations.length > 0
               ? `${invitations.length} dəvətnamə`
               : 'Gözəl dəvətnamələr yaradın'}
           </Text>
         </View>
-        <View style={[styles.logoWrap, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '35' }]}>
-          <Ionicons name="mail" size={22} color={colors.primary} />
-        </View>
+        {/* Logo badge */}
+        <LinearGradient
+          colors={[colors.primary + '30', colors.primary + '15']}
+          style={[styles.logoBadge, { borderColor: colors.primary + '40' }]}
+        >
+          <Ionicons name="mail" size={24} color={colors.primary} />
+        </LinearGradient>
       </View>
+
+      {/* Section title — only when list has items */}
+      {!loading && invitations.length > 0 && (
+        <View style={[styles.sectionRow, { paddingHorizontal: 22 }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
+            DƏVƏTNAMƏLƏR
+          </Text>
+          <View style={[styles.sectionLine, { backgroundColor: colors.border }]} />
+        </View>
+      )}
 
       {/* List */}
       {loading ? (
@@ -110,24 +107,23 @@ export default function HomeScreen() {
           data={invitations}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
-          ListEmptyComponent={renderEmpty}
+          ListEmptyComponent={<EmptyState onCreatePress={handleCreate} colors={colors} />}
           contentContainerStyle={[
             styles.listContent,
             invitations.length === 0 && styles.emptyListContent,
-            { paddingBottom: bottomPad + 110 },
+            { paddingBottom: bottomPad + 120 },
           ]}
           showsVerticalScrollIndicator={false}
-          scrollEnabled={invitations.length > 0}
         />
       )}
 
-      {/* FAB — only shown when there are invitations (empty state has its own button) */}
-      {invitations.length > 0 && (
+      {/* FAB */}
+      {!loading && invitations.length > 0 && (
         <Animated.View
           style={[
             styles.fab,
             fabAnimStyle,
-            { bottom: bottomPad + 30, shadowColor: colors.primary },
+            { bottom: bottomPad + 32, shadowColor: colors.primary },
           ]}
         >
           <LinearGradient
@@ -137,7 +133,7 @@ export default function HomeScreen() {
             end={{ x: 1, y: 1 }}
           >
             <TouchableOpacity onPress={handleCreate} style={styles.fabTouchable}>
-              <Ionicons name="add" size={30} color={colors.primaryForeground} />
+              <Ionicons name="add" size={32} color={colors.primaryForeground} />
             </TouchableOpacity>
           </LinearGradient>
         </Animated.View>
@@ -146,110 +142,194 @@ export default function HomeScreen() {
   );
 }
 
+function EmptyState({
+  onCreatePress,
+  colors,
+}: {
+  onCreatePress: () => void;
+  colors: ReturnType<typeof import('@/hooks/useColors').useColors>;
+}) {
+  return (
+    <View style={styles.emptyContainer}>
+      {/* Icon */}
+      <View style={styles.emptyIconStack}>
+        <View style={[styles.emptyRing3, { borderColor: colors.primary + '10' }]} />
+        <View style={[styles.emptyRing2, { borderColor: colors.primary + '20' }]} />
+        <View style={[styles.emptyRing1, { borderColor: colors.primary + '35' }]} />
+        <LinearGradient
+          colors={[colors.primary + '25', colors.primary + '10']}
+          style={styles.emptyIconCircle}
+        >
+          <Ionicons name="mail-open-outline" size={46} color={colors.primary} />
+        </LinearGradient>
+      </View>
+
+      <View style={styles.emptyTextBlock}>
+        <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+          Hələ dəvətnamə yoxdur
+        </Text>
+        <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+          İlk gözəl dəvətnamənizi yaradın{'\n'}və sevdiklərinizlə paylaşın
+        </Text>
+      </View>
+
+      <TouchableOpacity onPress={onCreatePress} activeOpacity={0.85}>
+        <LinearGradient
+          colors={[colors.primary, colors.primary + 'DD']}
+          style={styles.emptyBtn}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        >
+          <Ionicons name="add-circle-outline" size={20} color={colors.primaryForeground} />
+          <Text style={[styles.emptyBtnText, { color: colors.primaryForeground }]}>
+            Dəvətnamə Yarat
+          </Text>
+        </LinearGradient>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  headerGradient: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-  },
+  headerGradient: { position: 'absolute', top: 0, left: 0, right: 0 },
   header: {
-    paddingHorizontal: 24,
-    paddingBottom: 18,
+    paddingHorizontal: 22,
+    paddingBottom: 20,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
-  headerText: { flex: 1 },
-  appName: {
-    fontSize: 38,
+  headerText: { flex: 1, gap: 4 },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 2 },
+  eyebrowDot: { width: 5, height: 5, borderRadius: 2.5 },
+  eyebrow: {
+    fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    letterSpacing: -1.5,
+    letterSpacing: 1.8,
+  },
+  appName: {
+    fontSize: 40,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: -1.8,
+    lineHeight: 46,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: 'Inter_400Regular',
-    marginTop: 3,
+    marginTop: 2,
   },
-  logoWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+  logoBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
+  sectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
+  sectionLabel: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 1.5,
+  },
+  sectionLine: { flex: 1, height: 1 },
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  listContent: { paddingHorizontal: 18, paddingTop: 6 },
+  listContent: { paddingHorizontal: 18, paddingTop: 4 },
   emptyListContent: { flexGrow: 1 },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: 28,
     paddingHorizontal: 40,
+    paddingTop: 20,
   },
-  emptyIconOuter: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    borderWidth: 1,
+  emptyIconStack: {
+    width: 130,
+    height: 130,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    position: 'relative',
   },
-  emptyIconInner: {
+  emptyRing3: {
+    position: 'absolute',
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    borderWidth: 1,
+  },
+  emptyRing2: {
+    position: 'absolute',
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    borderWidth: 1,
+  },
+  emptyRing1: {
+    position: 'absolute',
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    borderWidth: 1,
+  },
+  emptyIconCircle: {
     width: 80,
     height: 80,
     borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  emptyTextBlock: { alignItems: 'center', gap: 10 },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 23,
     fontFamily: 'Inter_700Bold',
     textAlign: 'center',
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   emptySubtitle: {
     fontSize: 15,
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 25,
   },
   emptyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 30,
-    marginTop: 6,
+    gap: 9,
+    paddingHorizontal: 28,
+    paddingVertical: 16,
+    borderRadius: 32,
   },
   emptyBtnText: {
     fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: -0.2,
   },
   fab: {
     position: 'absolute',
     right: 22,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    elevation: 12,
-    borderRadius: 32,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 14,
+    borderRadius: 34,
   },
   fabGradient: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
   },
   fabTouchable: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },

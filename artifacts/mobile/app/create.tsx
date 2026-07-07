@@ -109,9 +109,8 @@ export default function CreateScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Gradient header area */}
       <LinearGradient
-        colors={[colors.primary + '18', colors.background]}
-        style={[styles.headerGradient, { height: topPad + 90 }]}
-        pointerEvents="none"
+        colors={[colors.primary + '22', colors.primary + '08', colors.background]}
+        style={[styles.headerGradient, { height: topPad + 110 }]}
       />
 
       {/* Header */}
