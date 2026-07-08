@@ -20,19 +20,23 @@ description: Azerbaijani invitation creator & sharer mobile app, Expo frontend-o
 ## Key Decisions
 
 - App name: **Manitation**. All UI strings are in Azerbaijani. Author: Firudin Maniyev.
-- README.md at `artifacts/mobile/README.md` in Azerbaijani.
-- **Icon fix for Expo Go (CRITICAL)**: import `useFonts` from `expo-font` (NOT from `@expo-google-fonts/inter`). Import Inter font data separately from `@expo-google-fonts/inter`. Spread BOTH `...Ionicons.font` AND `...MaterialCommunityIcons.font` into the useFonts call. Without this, icons render as empty glyphs on device.
+- Root `README.md` at workspace root for GitHub. App-level `README.md` at `artifacts/mobile/README.md`.
+- **FORCED DARK THEME**: `useColors()` always returns `colors.dark` — NO `useColorScheme()`. Also `app.json` has `"userInterfaceStyle": "dark"`. This ensures consistent appearance in Expo Go regardless of device light/dark mode setting.
+- **Icon fix for Expo Go (CRITICAL)**: 
+  1. Import `useFonts` from `expo-font` (NOT from `@expo-google-fonts/inter`). Import Inter font data separately.
+  2. Spread BOTH `...Ionicons.font` AND `...MaterialCommunityIcons.font` into the useFonts call.
+  3. `metro.config.js` MUST set `config.resolver.unstable_enableSymlinks = true` — pnpm stores fonts in `.pnpm/.../Fonts/Ionicons.ttf` (symlinked) and Metro won't find them without this.
+  4. Metro config EXTENDS defaults (don't replace): `config.watchFolders = [monorepoRoot, ...(config.watchFolders || [])]` and similarly for `nodeModulesPaths`.
 - **DateTimePicker web crash**: `@react-native-community/datetimepicker` does not support web. Using `.native.tsx` / `.web.tsx` platform files so Metro doesn't bundle native picker for web. `DateTimeInput.tsx` re-exports native for TypeScript resolution only.
 - Tab bar hidden via `tabBarStyle: { display: 'none' }` in `(tabs)/_layout.tsx`.
 - `captureRef` requires `collapsable={false}` on the target View.
-- `useColors()` hook type-cast: `(colors as { light: ...; dark: ...; radius: number }).dark`.
 - `fontFamily` must go in `style`, NOT as a direct TextInput prop.
-- `pointerEvents` as a prop on View/LinearGradient is deprecated in new arch — use `style.pointerEvents` or remove it.
+- `pointerEvents` as a prop on View/LinearGradient is deprecated in new arch — remaining warning in browser console is from a third-party library (not our code).
 - Use `KeyboardAwareScrollViewCompat` from `@/components/` for web compatibility.
 
 ## InvitationCard design pattern
 - Full theme gradient background (`theme.cardBg → theme.bg`)
-- Left column: large icon circle with themed gradient fill
+- Left column: large icon circle with themed gradient fill + border ring
 - Right column: theme pill, title, host row, divider, chips
 - Ambient glow shadow beneath card with `theme.accent` color
 
@@ -40,8 +44,10 @@ description: Azerbaijani invitation creator & sharer mobile app, Expo frontend-o
 - Luxury physical-card aesthetic: outer frame → inner frame → content
 - Corner flourish text characters (`✦`) at absolute positions
 - OrnamentDivider: dots + diamond between sections
-- Crest section: stacked lines above icon ring
+- Crest section: stacked lines above icon ring (double ring + gradient)
 - Details in a card block; RSVP seal at the bottom
 - Multiple gradient layers for depth
 
-**Why:** Icon fix is critical for Expo Go on device — `useFonts` from `@expo-google-fonts/inter` can silently fail to register vector icon fonts; the canonical `expo-font` version handles this reliably.
+**Why:** 
+- Icon fix: pnpm symlinks require `unstable_enableSymlinks: true` in Metro for TTF font files to resolve on native device; web uses SVG so it works without this.
+- Forced dark: `useColorScheme()` returns 'light' on many devices; without forcing dark, the app shows a white/light theme that doesn't match the premium dark design.

@@ -1,23 +1,13 @@
-import { useColorScheme } from 'react-native';
 import colors from '@/constants/colors';
 
 /**
- * Returns the design tokens for the current color scheme.
+ * Returns the dark design tokens.
  *
- * The returned object contains all color tokens for the active palette
- * plus scheme-independent values like `radius`.
- *
- * Falls back to the light palette when no dark key is defined in
- * constants/colors.ts (the scaffold ships light-only by default).
- * When a sibling web artifact's dark tokens are synced into a `dark`
- * key, this hook will automatically switch palettes based on the
- * device's appearance setting.
+ * Manitation is a dark-themed app — we always return the dark palette
+ * regardless of the device's system color scheme. This ensures consistent
+ * appearance in both Expo Go and standalone builds across all devices.
  */
 export function useColors() {
-  const scheme = useColorScheme();
-  const palette =
-    scheme === 'dark' && 'dark' in colors
-      ? (colors as { light: typeof colors.light; dark: typeof colors.light; radius: number }).dark
-      : colors.light;
+  const palette = (colors as { light: typeof colors.light; dark: typeof colors.light; radius: number }).dark;
   return { ...palette, radius: colors.radius };
 }

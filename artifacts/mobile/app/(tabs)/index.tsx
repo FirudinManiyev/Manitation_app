@@ -209,10 +209,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1.8,
   },
   appName: {
-    fontSize: 40,
+    fontSize: 36,
     fontFamily: 'Inter_700Bold',
-    letterSpacing: -1.8,
-    lineHeight: 46,
+    letterSpacing: -1.5,
+    lineHeight: 42,
   },
   subtitle: {
     fontSize: 14,
